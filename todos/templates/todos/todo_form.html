@@ -1,0 +1,133 @@
+{% extends 'todos/base.html' %}
+{% block title %}Create New Task{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 700;
+    color: #000000;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 10px;
+    border: 2px solid #ffd700;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: #ffed4e;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+    outline: none;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 140px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 35px;
+    flex-wrap: wrap;
+}
+
+.form-actions .btn {
+    flex: 1;
+    min-width: 150px;
+    text-align: center;
+}
+
+.cancel-btn {
+    background: #ffffff;
+    color: #000000;
+    border: 2px solid #000000;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.cancel-btn:hover {
+    background: #000000;
+    color: #ffd700;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.errorlist {
+    list-style: none;
+    color: #d32f2f;
+    font-size: 12px;
+    margin-bottom: 10px;
+    padding: 10px;
+    background: #ffebee;
+    border-radius: 8px;
+    border-left: 4px solid #d32f2f;
+}
+
+.errorlist li {
+    margin-bottom: 5px;
+}
+
+.helptext {
+    display: block;
+    font-size: 12px;
+    color: #777777;
+    margin-top: 6px;
+    margin-bottom: 10px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>✨ Create New Task</h1>
+
+    <form method="post" class="form-container">
+        {% csrf_token %}
+
+        {% for field in form %}
+            {% if field.name != 'completed' %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="helptext">{{ field.help_text|safe }}</small>
+                {% endif %}
+                {% if field.errors %}
+                    <div class="errorlist">
+                        {% for error in field.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">💾 Save Task</button>
+            <a href="{% url 'todo_list' %}" class="btn cancel-btn">✕ Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

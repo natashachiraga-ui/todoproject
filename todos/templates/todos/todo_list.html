@@ -1,0 +1,202 @@
+{% extends 'todos/base.html' %}
+{% block title %}Dashboard - Todo List{% endblock %}
+
+{% block extra_css %}
+<style>
+.todo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.todo-header h1 {
+    flex: 1;
+    min-width: 200px;
+}
+
+.todo-grid {
+    display: grid;
+    gap: 20px;
+}
+
+.todo-item {
+    padding: 20px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 100%);
+    border: 2px solid #ffd700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.todo-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(255, 215, 0, 0.25);
+    border-color: #ffed4e;
+}
+
+.todo-item.completed {
+    opacity: 0.7;
+    background: linear-gradient(135deg, #e8e8e8 0%, #f0f0f0 100%);
+}
+
+.todo-item.completed .title,
+.todo-item.completed .description {
+    text-decoration: line-through;
+    color: #999999;
+}
+
+.todo-content {
+    flex: 1;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.todo-content:hover {
+    opacity: 0.8;
+}
+
+.title {
+    font-weight: 700;
+    font-size: 16px;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.title-check {
+    font-size: 20px;
+    color: #ffd700;
+}
+
+.description {
+    font-size: 13px;
+    color: #666666;
+    line-height: 1.4;
+}
+
+.todo-item form {
+    flex: 1;
+}
+
+.todo-item form button {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    padding: 0;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-left: 15px;
+}
+
+.empty {
+    text-align: center;
+    padding: 60px 30px;
+    color: #999999;
+}
+
+.empty-icon {
+    font-size: 60px;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.empty-text {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.empty-subtext {
+    font-size: 14px;
+    color: #777777;
+}
+
+@media (max-width: 768px) {
+    .todo-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .actions {
+        margin-left: 0;
+        margin-top: 15px;
+        width: 100%;
+        gap: 10px;
+    }
+
+    .todo-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .todo-header h1 {
+        margin-bottom: 10px;
+    }
+
+    .todo-header .btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="todo-header">
+    <h1>✨ My Tasks</h1>
+    <a href="{% url 'todo_create' %}" class="btn btn-primary">+ Add New Task</a>
+</div>
+
+<div class="card">
+    {% if todos %}
+    <div class="todo-grid">
+        {% for todo in todos %}
+        <div class="todo-item {% if todo.completed %}completed{% endif %}">
+            
+            <form method="post" action="{% url 'todo_toggle' todo.id %}">
+                {% csrf_token %}
+                <button type="submit">
+                    <div class="todo-content">
+                        <div class="title">
+                            <span class="title-check">{% if todo.completed %}✓{% else %}○{% endif %}</span>
+                            {{ todo.title }}
+                        </div>
+                        {% if todo.description %}
+                        <div class="description">{{ todo.description }}</div>
+                        {% endif %}
+                    </div>
+                </button>
+            </form>
+
+            <div class="actions">
+                <a href="{% url 'todo_delete' todo.id %}" class="btn btn-danger">Delete</a>
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="empty">
+            <div class="empty-icon">📝</div>
+            <div class="empty-text">No Tasks Yet</div>
+            <div class="empty-subtext">Start by adding a new task to get organized!</div>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

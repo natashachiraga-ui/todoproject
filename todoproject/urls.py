@@ -16,9 +16,25 @@ Including another URLconf
 """
 
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
+from django.views.static import serve
+from django.conf import settings
+from django.http import HttpResponse
 
 urlpatterns = [
-path('admin/', admin.site.urls),
-path('', include('todos.urls')),
+    path('admin/', admin.site.urls),
+    path('', include('todos.urls')),
+]
+
+# Serve static files in development and production
+if settings.DEBUG:
+    from django.conf.urls.static import static
+    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+
+# Handle favicon.ico requests
+def favicon_view(request):
+    return HttpResponse(status=404)  # Not Found
+
+urlpatterns += [
+    re_path(r'^favicon\.ico$', favicon_view),
 ]

@@ -10,7 +10,4 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: ALLOWED_HOSTS
-        fromService:
-          type: web
-          name: django-todo-app
-          property: host
+        value: django-todo-app.onrender.com
